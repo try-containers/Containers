@@ -67,6 +67,9 @@ final class DashboardToolbarController: NSObject {
 
     private weak var window: NSWindow?
 
+    /// The index of the next item AppKit adds, since it adds them in order.
+    private var nextItemIndex = 0
+
     /// Keyed by the anchoring button's label.
     private var tipPopovers: [String: NSPopover] = [:]
 
@@ -149,6 +152,16 @@ final class DashboardToolbarController: NSObject {
 
             return selectionItems.contains(item)
         }
+    }
+
+    func prepareForInsertion(_ item: NSToolbarItem) {
+        // Restarts with the first item, in case AppKit fills the toolbar again.
+        if item.itemIdentifier == Self.identifiers.first {
+            nextItemIndex = 0
+        }
+
+        item.isHidden = !isShown(item.itemIdentifier, at: nextItemIndex)
+        nextItemIndex += 1
     }
 
     func update() {

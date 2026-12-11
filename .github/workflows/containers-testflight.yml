@@ -150,8 +150,6 @@ jobs:
             false
           fi
 
-      # macOS requires every upload's build number to be higher than the last,
-      # across versions; a UTC timestamp always is, even when a run is retried.
       - name: Archive
         env:
           APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
@@ -168,9 +166,9 @@ jobs:
             -authenticationKeyPath "${API_KEY_PATH}" \
             -authenticationKeyID "${APP_STORE_CONNECT_KEY_ID}" \
             -authenticationKeyIssuerID "${APP_STORE_CONNECT_ISSUER_ID}" \
-            DEVELOPMENT_TEAM="${DEVELOPMENT_TEAM}" \
-            CURRENT_PROJECT_VERSION="$(date -u +%Y%m%d%H%M)"
+            DEVELOPMENT_TEAM="${DEVELOPMENT_TEAM}"
 
+      # The export sets the build number to the one after the latest build in App Store Connect.
       - name: Upload
         env:
           APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
@@ -200,7 +198,7 @@ jobs:
                   <string>${PROFILE_UUID}</string>
               </dict>
               <key>manageAppVersionAndBuildNumber</key>
-              <false/>
+              <true/>
               <key>uploadSymbols</key>
               <true/>
           </dict>

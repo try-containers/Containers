@@ -17,15 +17,14 @@ extension DashboardToolbarController: NSToolbarDelegate {
     }
 
     /// Hides unused items on insert, since AppKit can fill the toolbar after the
-    /// last update. It fills in order, so the item's index is the current count.
+    /// last update. Doesn't read `toolbar.items`: while AppKit loads the items, that
+    /// starts the load again and invalidates the index AppKit is filling.
     func toolbarWillAddItem(_ notification: Notification) {
-        guard let toolbar = notification.object as? NSToolbar,
-            let item = notification.userInfo?["item"] as? NSToolbarItem
-        else {
+        guard let item = notification.userInfo?["item"] as? NSToolbarItem else {
             return
         }
 
-        item.isHidden = !isShown(item.itemIdentifier, at: toolbar.items.count)
+        prepareForInsertion(item)
     }
 
     func toolbar(
